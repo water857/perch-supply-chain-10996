@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>栖木工坊 | 供应链运营看板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark" aria-hidden="true">P</span><div><strong>栖木工坊</strong><small>PERCH WORKSHOP · OPS</small></div></div>
+  <div class="header-end"><span class="tag"><span class="dot"></span> 合成数据 · 离线演示</span><span class="asof">库存快照 <b>2026.12.28</b></span></div>
+</header>
+<main>
+  <section class="intro">
+    <div><p class="eyebrow">OPERATIONS / SUPPLY CHAIN</p><h1>供应链运营看板</h1><p class="muted">跟踪发运承诺、库存保障与仓库履约。所有数据为原创虚构样本。</p></div>
+    <button id="export" class="primary" type="button">↓ 导出筛选明细 CSV</button>
+  </section>
+  <section class="filters card" aria-label="筛选订单">
+    <div class="filter-head"><strong>筛选条件</strong><span id="filter-summary" aria-live="polite"></span><button id="reset" class="text-button">清除筛选</button></div>
+    <div class="filter-grid">
+      <label>仓库<select id="warehouse"></select></label>
+      <label>商品<select id="sku"></select></label>
+      <label>创建日期 · 从<input id="from" type="date"></label>
+      <label>创建日期 · 至<input id="to" type="date"></label>
+      <label>发运状态<select id="status"><option value="">全部状态</option><option value="on_time">准时发运</option><option value="late">延期发运</option><option value="overdue">未发逾期</option><option value="open">待发未逾期</option></select></label>
+      <label>订单号 / SKU<input id="search" type="search" placeholder="如 SO-001"></label>
+    </div>
+    <p id="date-error" class="error" role="alert" hidden>起始日期不能晚于结束日期；请调整日期。</p>
+  </section>
+  <section class="kpis" aria-label="关键指标">
+    <article class="card metric"><div class="metric-header"><span>准时发运率</span><span class="icon green">↗</span></div><div id="on-time" class="metric-num"></div><p id="on-time-sub" class="muted"></p><div class="rail"><i id="on-time-bar"></i></div></article>
+    <article class="card metric"><div class="metric-header"><span>当前未发逾期</span><span class="icon amber">!</span></div><div id="overdue" class="metric-num"></div><p id="overdue-sub" class="muted"></p><div class="rail amber-rail"><i id="overdue-bar"></i></div></article>
+    <article class="card metric"><div class="metric-header"><span>订单数量履约率</span><span class="icon blue">▤</span></div><div id="fill" class="metric-num"></div><p id="fill-sub" class="muted"></p><div class="rail blue-rail"><i id="fill-bar"></i></div></article>
+    <article class="card metric"><div class="metric-header"><span>库存保障天数</span><span class="icon neutral">◇</span></div><div id="coverage" class="metric-num"></div><p id="coverage-sub" class="muted"></p><p class="note">库存按仓库、SKU 筛选，固定为快照日；不随订单日期 / 状态变化。</p></article>
+  </section>
+  <section class="analysis-grid">
+    <article class="card warehouse-card">
+      <header class="panel-head"><div><p class="eyebrow">FULFILLMENT</p><h2>各仓发运表现</h2><p class="muted">已发订单中的准时与延期比例；点击仓库联动。</p></div><span class="mini-tag">已发订单</span></header>
+      <div id="warehouse-chart" class="chart" aria-label="仓库发运图"></div>
+      <div class="legend"><span><i class="legend-green"></i>准时</span><span><i class="legend-amber"></i>延期</span><span class="muted">N/A = 没有已发订单</span></div>
+    </article>
+    <article class="card risk-card">
+      <header class="panel-head"><div><p class="eyebrow">EXCEPTIONS</p><h2>库存风险 · 优先处理</h2><p class="muted">保障 &lt; 3 天为低库存；0需求标 N/A，不标低库存。</p></div><span id="risk-count" class="mini-tag"></span></header>
+      <div id="risk-list" class="risk-list"></div>
+      <button id="risk-toggle" class="text-button" type="button" aria-expanded="false">查看全部库存</button>
+    </article>
+  </section>
+  <section class="card detail-card">
+    <header class="panel-head"><div><p class="eyebrow">ORDER REGISTER</p><h2>发运明细</h2><p class="muted">排序仅影响展示与导出；筛选作用于全部100条订单。</p></div><span id="row-count" class="mini-tag"></span></header>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="可横向滚动的订单明细表">
+      <table><thead><tr>
+        <th><button data-sort="id">订单号 ↕</button></th><th>仓库 / SKU</th><th><button data-sort="created">创建日期 ↕</button></th>
+        <th><button data-sort="due">承诺发运 ↕</button></th><th>实际发运</th><th><button data-sort="ordered">数量 ↕</button></th><th><button data-sort="status">状态 ↕</button></th><th><button data-sort="delay">延误 ↕</button></th>
+      </tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="paging"><span id="page-info" aria-live="polite"></span><div><button id="prev">← 上一页</button><button id="next">下一页 →</button></div></div>
+  </section>
+  <footer>栖木工坊 · 原创合成供应链题 　/　 所有数据仅用于演示，无真实人员、交易或生产信息。</footer>
+</main>
+<script src="input-data.js"></script><script src="metrics.js"></script><script src="dashboard.js"></script>
+</body>
+</html>
